@@ -523,4 +523,5 @@ Your CodeSnap platform is ready to:
 
 Made with ❤️ for beginner programmers everywhere!
 #   c o d e s n a p  
+ #   c o d e s n a p  
  
