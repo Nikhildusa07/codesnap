@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - CodeSnap{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Join CodeSnap 🚀</h1>
+            <p>Create your free account and start learning coding basics today!</p>
+        </div>
+
+        <form method="POST" action="/register">
+            <div class="form-group">
+                <label for="email">📧 Email Address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+                <small class="form-help">We'll never spam your inbox</small>
+            </div>
+
+            <div class="form-group">
+                <label for="password">🔐 Password</label>
+                <input type="password" id="password" name="password" placeholder="Create a strong password" required autocomplete="new-password">
+                <small class="form-help">✓ Must be at least 6 characters</small>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-block">✨ Create My Account</button>
+            </div>
+
+            <div class="form-footer">
+                <p>Already have an account?</p>
+                <a href="/login" class="btn btn-secondary btn-block">Login Here</a>
+            </div>
+        </form>
+
+        <div class="form-benefits">
+            <p>What you get:</p>
+            <ul class="benefits-list">
+                <li><span class="benefit-icon">✅</span>Access to all affordable e-books</li>
+                <li><span class="benefit-icon">✅</span>Personal library to store purchases</li>
+                <li><span class="benefit-icon">✅</span>Lifetime access to your books</li>
+                <li><span class="benefit-icon">✅</span>Learn coding fundamentals affordably</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

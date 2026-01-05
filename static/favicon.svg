@@ -1,0 +1,8 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icon background -->
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#1F6FFF"/>
+  
+  <!-- Code brackets -->
+  <path d="M24 22 L16 32 L24 42" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 22 L48 32 L40 42" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

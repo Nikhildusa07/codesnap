@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - CodeSnap{% endblock %}
+
+{% block content %}
+<section class="section">
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <h1>⚙️ Admin Dashboard</h1>
+        <p class="admin-subtitle">Manage books, track sales, and grow your platform</p>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="admin-stats">
+        <div class="stat-card">
+            <div class="stat-number">{{ books|length }}</div>
+            <div class="stat-label">Books Published</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ (total_sales / 100)|int }}</div>
+            <div class="stat-label">Total Purchases</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">₹{{ total_sales }}</div>
+            <div class="stat-label">Revenue Generated</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_users - 1 }}</div>
+            <div class="stat-label">Active Users</div>
+        </div>
+    </div>
+
+    <!-- Add New Book Section -->
+    <div class="admin-publish-section">
+        <!-- Form Column -->
+        <div class="admin-form-column">
+            <div class="form-container">
+                <h2 class="admin-form-title">📖 Publish New Book</h2>
+                
+                <form method="POST" action="/admin" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="title">📚 Book Title</label>
+                        <input 
+                            type="text" 
+                            id="title" 
+                            name="title" 
+                            placeholder="e.g., VS Code Mastery for Beginners" 
+                            required>
+                        <small class="form-help">
+                            Make it catchy and descriptive
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">📝 Description</label>
+                        <textarea 
+                            id="description" 
+                            name="description" 
+                            placeholder="Write a compelling description of your book..."
+                            required></textarea>
+                        <small class="form-help">
+                            Describe what students will learn
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">💰 Price (₹)</label>
+                        <input 
+                            type="number" 
+                            id="price" 
+                            name="price" 
+                            placeholder="10" 
+                            min="10" 
+                            max="100"
+                            required>
+                        <small class="form-help">
+                            Recommended: ₹10-₹50 for beginner books
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">🏷️ Category</label>
+                        <select id="category" name="category">
+                            <option value="development-tools">Development Tools</option>
+                            <option value="programming-basics">Programming Basics</option>
+                            <option value="web-basics">Web Basics</option>
+                            <option value="version-control">Version Control</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="file">📄 Upload PDF File</label>
+                        <input 
+                            type="file" 
+                            id="file" 
+                            name="file" 
+                            accept=".pdf"
+                            required>
+                        <small class="form-help">
+                            Only PDF files allowed (Max 50MB)
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        🚀 Publish Book
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Guidelines Column -->
+        <div class="admin-guidelines-column">
+            <div class="admin-guidelines-box">
+                <h3 class="admin-guidelines-title">📋 Publishing Guidelines</h3>
+                
+                <div class="admin-guidelines-content">
+                    <div class="admin-guideline-item">
+                        <h4 class="admin-guideline-heading">✅ Content Quality</h4>
+                        <ul class="admin-guideline-list">
+                            <li>Clear, beginner-friendly language</li>
+                            <li>Step-by-step instructions</li>
+                            <li>Real-world examples</li>
+                            <li>Easy-to-follow formatting</li>
+                        </ul>
+                    </div>
+
+                    <div class="admin-guideline-item">
+                        <h4 class="admin-guideline-heading">💡 Recommended Topics</h4>
+                        <ul class="admin-guideline-list">
+                            <li>VS Code & Extensions</li>
+                            <li>Git & GitHub Basics</li>
+                            <li>Development Setup</li>
+                            <li>Terminal Commands</li>
+                            <li>Programming Fundamentals</li>
+                        </ul>
+                    </div>
+
+                    <div class="admin-guideline-item">
+                        <h4 class="admin-guideline-heading">📏 Format Requirements</h4>
+                        <ul class="admin-guideline-list">
+                            <li>PDF format required</li>
+                            <li>2-3 hours reading time ideal</li>
+                            <li>Include code examples</li>
+                            <li>Table of contents</li>
+                            <li>Summary/conclusion</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-tips-box">
+                <h4 class="admin-tips-heading">⚠️ Pro Tips</h4>
+                <ul class="admin-tips-list">
+                    <li>Price books at ₹10-₹50 for maximum reach</li>
+                    <li>Focus on solving real problems</li>
+                    <li>Add screenshots and diagrams</li>
+                    <li>Regular updates keep users engaged</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Published Books Table -->
+    <div class="admin-books-section">
+        <h2 class="admin-books-title">📚 Published Books</h2>
+        
+        {% if books %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>
+                            <span class="admin-category-badge">
+                                {{ book.category|title }}
+                            </span>
+                        </td>
+                        <td>₹{{ book.price }}</td>
+                        <td><span class="admin-status-badge">Published</span></td>
+                        <td>{{ book.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td class="admin-actions">
+                            <form method="POST" action="/admin/delete/{{ book.id }}" class="delete-form">
+                                <button type="submit" class="btn btn-sm admin-btn-delete" onclick="return confirm('⚠️ Delete &quot;{{ book.title }}&quot;? This action cannot be undone!')">
+                                    🗑️ Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="admin-empty-state">
+            <p class="admin-empty-icon">📭</p>
+            <p class="admin-empty-text">No books published yet. Create your first book to get started!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Analytics Section -->
+    <div class="admin-analytics-section">
+        <h2 class="admin-analytics-title">📊 Platform Analytics</h2>
+        
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Registered Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Purchases This Month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">₹0</div>
+                <div class="stat-label">Monthly Revenue</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">0%</div>
+                <div class="stat-label">Customer Satisfaction</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Form validation for book upload
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const title = document.getElementById('title').value.trim();
+            const price = parseInt(document.getElementById('price').value);
+            const file = document.getElementById('file').files[0];
+            
+            if (title.length < 5) {
+                alert('⚠️ Book title should be at least 5 characters long');
+                e.preventDefault();
+                return;
+            }
+            
+            if (price < 10 || price > 100) {
+                alert('⚠️ Price must be between ₹10 and ₹100');
+                e.preventDefault();
+                return;
+            }
+            
+            if (!file || file.type !== 'application/pdf') {
+                alert('⚠️ Please upload a valid PDF file');
+                e.preventDefault();
+                return;
+            }
+        });
+    }
+</script>
+{% endblock %}

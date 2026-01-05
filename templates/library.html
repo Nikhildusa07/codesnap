@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}My Library - CodeSnap{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="library-header">
+        <div class="library-title">
+            <h2 class="section-title">📚 My Library</h2>
+            <p class="section-subtitle">Your purchased books and learning materials</p>
+        </div>
+        <a href="/" class="btn btn-secondary">← Browse More Books</a>
+    </div>
+
+    {% if books %}
+    <div class="library-grid">
+        {% for book in books %}
+        <div class="library-card">
+            <div class="library-card-header">
+                <div class="library-badge">✓ Purchased</div>
+                <h3>{{ book.title }}</h3>
+                <p>Beginner-Friendly Micro E-Book</p>
+            </div>
+
+            <div class="library-card-body">
+                <div class="library-content">
+                    <p>Master the essentials with our step-by-step guide. Perfect for absolute beginners.</p>
+
+                    <div class="book-info">
+                        <p><strong>📖 Format:</strong> Digital PDF<br><strong>⏱️ Duration:</strong> 2-3 hours<br><strong>💰 Price Paid:</strong> ₹{{ book.price }}</p>
+                    </div>
+                </div>
+
+                <div class="library-actions">
+                    <a href="/download/{{ book.id }}" class="btn btn-primary btn-sm">⬇️ Download PDF</a>
+                    <button class="btn btn-secondary btn-sm" onclick="alert('Preview feature coming soon!')">👁️ Preview</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="library-stats">
+        <h3>📊 Your Learning Progress</h3>
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ books|length }}</div>
+                <div class="stat-label">Books Purchased</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">₹{{ books|map(attribute='price')|sum }}</div>
+                <div class="stat-label">Total Invested</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ books|length * 2.5 }}</div>
+                <div class="stat-label">Hours of Learning</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">0%</div>
+                <div class="stat-label">Average Progress</div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state library-empty">
+        <div class="empty-icon">📚</div>
+        <h3>Your Library is Empty</h3>
+        <p>You haven't purchased any books yet. Browse our collection and start learning!</p>
+        <a href="/" class="btn btn-primary">🛍️ Browse Books</a>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Recommended Books Section -->
+<section class="section">
+    <h2 class="section-title">🎯 Recommended Next Steps</h2>
+    <div class="books-grid">
+        <div class="card">
+            <div class="card-header">
+                <h3>Master VS Code</h3>
+            </div>
+            <div class="card-body">
+                <p>Learn every feature of VS Code, from installation to advanced customization. Perfect for beginners!</p>
+            </div>
+            <div class="card-footer">
+                <a href="/" class="btn btn-primary btn-sm">Coming Soon</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Git Fundamentals</h3>
+            </div>
+            <div class="card-body">
+                <p>Understand version control with Git. A must-have skill for every developer starting their journey.</p>
+            </div>
+            <div class="card-footer">
+                <a href="/" class="btn btn-primary btn-sm">Coming Soon</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Development Setup</h3>
+            </div>
+            <div class="card-body">
+                <p>Complete guide to setting up your development environment from scratch without confusion.</p>
+            </div>
+            <div class="card-footer">
+                <a href="/" class="btn btn-primary btn-sm">Coming Soon</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function downloadBook(title, filename) {
+        alert(`📥 Downloading: ${title}\n\nFile: ${filename}`);
+        // In production, this would trigger actual PDF download
+        // window.location.href = `/download/${filename}`;
+    }
+
+    function readBook(title) {
+        alert(`👁️ Opening preview of: ${title}\n\nIn production, this would open an embedded reader`);
+        // In production, this would open a PDF viewer or web reader
+    }
+</script>
+{% endblock %}

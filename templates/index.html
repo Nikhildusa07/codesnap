@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}CodeSnap - Beginner Coding E-Books{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <h1>📚 CodeSnap – Snap into Coding Basics</h1>
+    <p>Master the fundamentals of coding with affordable, beginner-friendly micro e-books</p>
+    <p class="hero-price">Starting at just ₹10!</p>
+    {% if not current_user.is_authenticated %}
+    <a href="/register" class="btn btn-primary hero-btn">Get Started Today</a>
+    {% endif %}
+</section>
+
+<!-- Features Section -->
+<section class="section">
+    <h2 class="section-title">Why Choose CodeSnap?</h2>
+    <div class="books-grid">
+        <div class="card">
+            <div class="card-header">
+                <h3>💰 Affordable</h3>
+            </div>
+            <div class="card-body">
+                <p>Low-cost e-books (₹10-₹20) designed for students and beginners on a budget.</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3>🎯 Practical</h3>
+            </div>
+            <div class="card-body">
+                <p>Step-by-step guides focusing on real-world tools like VS Code and Git.</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3>⚡ Quick Learning</h3>
+            </div>
+            <div class="card-body">
+                <p>Micro e-books mean less theory, more practice. Learn coding essentials in hours!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Books Section -->
+<section class="section" id="books">
+    <h2 class="section-title">📖 Available Books</h2>
+    <p class="section-subtitle">Expand your coding knowledge with our curated collection</p>
+    
+    {% if books %}
+        <div class="books-grid">
+            {% for book in books %}
+                <div class="card">
+                    <div class="card-header">
+                        <h3>{{ book.title }}</h3>
+                        <p class="card-category">Beginner Friendly</p>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-description">Master essential coding tools and concepts. Perfect for absolute beginners starting their coding journey.</p>
+                        
+                        <div class="card-meta">
+                            <span class="price">₹{{ book.price }}</span>
+                            <span class="rating">⭐⭐⭐⭐⭐</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        {% if current_user.is_authenticated %}
+                            <a href="/purchase/{{ book.id }}" class="btn btn-primary">💳 Buy Now - ₹{{ book.price }}</a>
+                        {% else %}
+                            <a href="/login" class="btn btn-primary">Login to Purchase</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>📚 No books available yet. Check back soon!</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- CTA Section -->
+<section class="section">
+    <div class="cta-section">
+        <h2>Ready to Start Learning?</h2>
+        <p>Join thousands of beginners who are mastering coding fundamentals with CodeSnap</p>
+        {% if not current_user.is_authenticated %}
+        <a href="/register" class="btn btn-secondary">Create Free Account</a>
+        {% else %}
+        <a href="/#books" class="btn btn-secondary">Browse Books Now</a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="section">
+    <h2 class="section-title">Our Impact</h2>
+    <div class="admin-stats">
+        <div class="stat-card">
+            <div class="stat-number">{{ books|length }}</div>
+            <div class="stat-label">Books Available</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">₹10-₹20</div>
+            <div class="stat-label">Affordable Pricing</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">2-3 Hours</div>
+            <div class="stat-label">Average Read Time</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Beginner Focused</div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,14 @@
+<svg width="260" height="80" viewBox="0 0 260 80" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icon -->
+  <rect x="5" y="10" width="60" height="60" rx="12" fill="#1F6FFF"/>
+  
+  <!-- Code brackets -->
+  <path d="M30 30 L22 40 L30 50" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M40 30 L48 40 L40 50" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- Brand text -->
+  <text x="80" y="50" font-family="Inter, Arial, sans-serif"
+        font-size="32" font-weight="700" fill="#111827">
+    CodeSnap
+  </text>
+</svg>

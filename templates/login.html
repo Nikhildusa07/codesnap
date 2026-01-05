@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - CodeSnap{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Welcome Back! 👋</h1>
+            <p>Login to access your library and purchase new books</p>
+        </div>
+
+        <form method="POST" action="/login">
+            <div class="form-group">
+                <label for="email">📧 Email Address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="password">🔐 Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-block">🚀 Login to CodeSnap</button>
+            </div>
+
+            <div class="form-footer">
+                <p>Don't have an account?</p>
+                <a href="/register" class="btn btn-secondary btn-block">Create New Account</a>
+            </div>
+        </form>
+
+        <div class="form-info">
+            <p>ℹ️ Demo credentials (for testing):</p>
+            <div class="info-box">
+                <p><strong>Email:</strong> user@example.com</p>
+                <p><strong>Password:</strong> password123</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
