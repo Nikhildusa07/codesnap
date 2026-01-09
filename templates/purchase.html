@@ -52,31 +52,29 @@
 
                 <!-- UPI Section -->
                 <div id="upiSection" class="payment-section">
+                    {% if seller_upi %}
                     <div class="form-group">
-                        <label for="upiId">💰 Your UPI ID</label>
-                        <input 
-                            type="text" 
-                            id="upiId" 
-                            name="upi_id" 
-                            placeholder="yourname@upi" 
-                            pattern="[a-zA-Z0-9._-]+@[a-zA-Z]+"
-                            title="Valid UPI ID (e.g., user@paytm, user@googlepay)"
-                            required>
-                        <small class="form-help">
-                            📱 Enter your UPI ID (e.g., name@paytm, name@googlepay, mobile@okhdfcbank)
-                        </small>
+                        <label>💰 Pay To (UPI)</label>
+                        <input type="text" id="sellerUpi" value="{{ seller_upi }}" readonly>
+                        <small class="form-help">Use any UPI app. Scan QR or open UPI app via link.</small>
                     </div>
 
-                    <div class="upi-providers">
-                        <strong>Supported UPI Apps:</strong>
-                        <div class="provider-list">
-                            <span class="provider-badge">Google Pay</span>
-                            <span class="provider-badge">Paytm</span>
-                            <span class="provider-badge">PhonePe</span>
-                            <span class="provider-badge">WhatsApp Pay</span>
-                            <span class="provider-badge">BHIM</span>
+                    <div class="form-group">
+                        <label>QR Code</label>
+                        <div style="text-align:center;">
+                            <img id="upiQr" src="" alt="UPI QR" style="max-width:260px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.12)">
                         </div>
                     </div>
+
+                    <div class="form-group">
+                        <a id="openUpiLink" class="btn btn-primary btn-block" href="#">Open UPI App</a>
+                        <button id="confirmPaid" type="button" class="btn btn-secondary btn-block" style="margin-top:0.5rem;">I have paid (Confirm)</button>
+                    </div>
+                    {% else %}
+                    <div class="form-group">
+                        <p><strong>Seller UPI not configured.</strong> Admins can set the receiving UPI in the Admin panel.</p>
+                    </div>
+                    {% endif %}
                 </div>
 
                 <!-- Benefits -->
@@ -382,74 +380,140 @@
 
 {% block scripts %}
 <script>
-    const paymentForm = document.getElementById('paymentForm');
-    const upiSection = document.getElementById('upiSection');
-    const upiMethod = document.getElementById('upi-method');
-    const directMethod = document.getElementById('direct-method');
+    // Get all elements
     const payButton = document.getElementById('payButton');
-    const upiId = document.getElementById('upiId');
-    const bookId = {{ book.id }};
-
-    // Toggle payment method visibility
-    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            if (this.value === 'upi') {
-                upiSection.style.display = 'block';
-                upiId.required = true;
-            } else {
-                upiSection.style.display = 'none';
-                upiId.required = false;
+    const confirmPaid = document.getElementById('confirmPaid');
+    const openUpiLink = document.getElementById('openUpiLink');
+    const upiQr = document.getElementById('upiQr');
+    
+    // Get data
+    const bookId = '{{ book.id }}';
+    const bookPrice = '{{ book.price }}';
+    const bookTitle = '{{ book.title }}';
+    const sellerUpi = '{{ seller_upi }}';
+    
+    // Build UPI deeplink
+    function buildUpiUri() {
+        return `upi://pay?pa=${sellerUpi}&pn=CodeSnap&am=${bookPrice}&cu=INR&tn=Purchase${encodeURIComponent(' ' + bookTitle)}`;
+    }
+    
+    // Build QR code URL using qr-server (more reliable)
+    function buildQrUrl() {
+        const upiUri = buildUpiUri();
+        return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(upiUri)}`;
+    }
+    
+    // If seller UPI configured, set up payment flow
+    if (sellerUpi && sellerUpi.length > 0) {
+        // Generate and display QR code
+        if (upiQr) {
+            upiQr.src = buildQrUrl();
+            upiQr.style.display = 'block';
+        }
+        
+        // Open UPI App button - direct deeplink
+        if (openUpiLink) {
+            openUpiLink.href = buildUpiUri();
+            openUpiLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = buildUpiUri();
+            });
+        }
+        
+        // Main payment button - open UPI app
+        if (payButton) {
+            payButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = buildUpiUri();
+            });
+        }
+        
+        // Confirm payment button - mark as purchased
+        if (confirmPaid) {
+            confirmPaid.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!confirm('Confirm payment after completing it in your UPI app?')) return;
+                
+                fetch('/api/upi-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        book_id: bookId, 
+                        upi_id: sellerUpi 
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Payment successful! Redirecting to library...');
+                        window.location.href = '/library';
+                    } else {
+                        alert('Error: ' + (data.message || 'Payment verification failed'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Network error. Please try again.');
+                });
+            });
+        }
+    } else {
+        // Demo mode - show message
+        if (payButton) {
+            payButton.textContent = 'Admin: Set UPI in Admin Panel';
+            payButton.disabled = true;
+        }
+    }
+    
+    // Direct Payment (Demo) - For testing
+    const directMethod = document.getElementById('direct-method');
+    if (directMethod) {
+        directMethod.addEventListener('change', function() {
+            if (this.checked && payButton) {
+                payButton.textContent = 'Complete Demo Purchase';
+                payButton.onclick = function(e) {
+                    e.preventDefault();
+                    if (!confirm('Confirm demo payment?')) return;
+                    
+                    fetch('/api/upi-payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            book_id: bookId, 
+                            upi_id: 'demo@codesnap' 
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('✅ Demo purchase successful!');
+                            window.location.href = '/library';
+                        } else {
+                            alert('Error: ' + (data.message || 'Demo purchase failed'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Network error');
+                    });
+                };
             }
         });
-    });
-
-    // Handle payment button
-    payButton.addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        const method = document.querySelector('input[name="payment_method"]:checked').value;
-
-        if (method === 'upi') {
-            const upiVal = upiId.value.trim();
-            
-            if (!upiVal) {
-                alert('Please enter your UPI ID');
-                return;
+    }
+    
+    // UPI Method - restore button text
+    const upiMethod = document.getElementById('upi-method');
+    if (upiMethod) {
+        upiMethod.addEventListener('change', function() {
+            if (this.checked && payButton) {
+                payButton.textContent = 'Proceed to Payment';
+                payButton.onclick = null;
+                payButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    window.location.href = buildUpiUri();
+                });
             }
-
-            if (!upiVal.includes('@')) {
-                alert('Please enter a valid UPI ID (e.g., user@paytm)');
-                return;
-            }
-
-            // Process UPI payment via API
-            fetch('/api/upi-payment', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    book_id: bookId,
-                    upi_id: upiVal
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert('✅ ' + data.message);
-                    window.location.href = '/library';
-                } else {
-                    alert('❌ Payment failed: ' + data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error processing payment. Please try again.');
-            });
-        } else {
-            // Direct payment - submit form
-            paymentForm.submit();
-        }
-    });
+        });
+    }
 </script>
 {% endblock %}

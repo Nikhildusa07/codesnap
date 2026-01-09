@@ -10,6 +10,17 @@
         <p class="admin-subtitle">Manage books, track sales, and grow your platform</p>
     </div>
 
+    <!-- Seller UPI Settings -->
+    <div class="admin-upi-settings" style="margin:1.5rem 0;">
+        <form method="POST" action="/admin" style="display:flex;gap:0.5rem;align-items:center;max-width:700px;">
+            <label for="seller_upi" style="font-weight:600;">Seller UPI</label>
+            <input id="seller_upi" name="seller_upi" type="text" placeholder="merchant@bank" value="{{ seller_upi }}" style="flex:1;padding:0.5rem 0.75rem;border-radius:8px;border:1px solid var(--border-color);">
+            <button type="submit" class="btn btn-primary">Save UPI</button>
+        </form>
+        <p class="form-help" style="margin-top:0.5rem;">Set the receiving UPI ID for payments. Buyers will see a QR and deeplink to pay.</p>
+        <p class="form-help" style="margin-top:0.25rem;color:var(--text-light);">Current configured UPI is saved in instance/settings.json</p>
+    </div>
+
     <!-- Stats Section -->
     <div class="admin-stats">
         <div class="stat-card">

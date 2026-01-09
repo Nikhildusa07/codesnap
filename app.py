@@ -5,6 +5,7 @@ from models import db, User, Book, Purchase
 import os
 from datetime import datetime
 import uuid
+import json
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'codesnap_secret_key_change_in_production'
@@ -15,6 +16,25 @@ ALLOWED_EXTENSIONS = {'pdf'}
 
 # Create upload folder if it doesn't exist
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+# Ensure instance folder exists for simple settings
+os.makedirs('instance', exist_ok=True)
+
+# Simple settings storage path
+SETTINGS_PATH = os.path.join('instance', 'settings.json')
+
+
+def read_settings():
+    try:
+        with open(SETTINGS_PATH, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def write_settings(data):
+    with open(SETTINGS_PATH, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 # Initialize database and auth
 db.init_app(app)
@@ -152,6 +172,15 @@ def admin():
         return redirect(url_for('index'))
     
     if request.method == 'POST':
+        # Allow admin to set seller UPI for receiving payments
+        seller_upi = request.form.get('seller_upi', '').strip()
+        if seller_upi:
+            settings = read_settings()
+            settings['seller_upi'] = seller_upi
+            write_settings(settings)
+            flash('Seller UPI updated.', 'success')
+            return redirect(url_for('admin'))
+
         title = request.form.get('title', '').strip()
         description = request.form.get('description', '').strip()
         price = request.form.get('price', 0, type=int)
@@ -202,7 +231,9 @@ def admin():
     total_sales = db.session.query(db.func.sum(Purchase.amount)).scalar() or 0
     total_users = User.query.count()
     
-    return render_template('admin.html', books=books, total_sales=total_sales, total_users=total_users)
+    settings = read_settings()
+    seller_upi = settings.get('seller_upi', '')
+    return render_template('admin.html', books=books, total_sales=total_sales, total_users=total_users, seller_upi=seller_upi)
 
 
 @app.route('/admin/delete/<int:book_id>', methods=['POST'])
@@ -253,7 +284,9 @@ def purchase_book(book_id):
         flash(f'✅ Successfully purchased "{book.title}" for ₹{book.price}!', 'success')
         return redirect(url_for('library'))
     
-    return render_template('purchase.html', book=book)
+    settings = read_settings()
+    seller_upi = settings.get('seller_upi', '')
+    return render_template('purchase.html', book=book, seller_upi=seller_upi)
 
 
 @app.route('/api/upi-payment', methods=['POST'])
@@ -358,7 +391,7 @@ def init_db():
         # Check if admin user exists and update credentials if needed
         admin_user = User.query.filter_by(email='dusanikhil3@gmail.com').first()
         
-        # If old admin exists, update it
+        # If old admin exists from previous branding, remove it
         old_admin = User.query.filter_by(email='admin@codesnap.com').first()
         if old_admin:
             db.session.delete(old_admin)

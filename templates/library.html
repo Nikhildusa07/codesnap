@@ -33,7 +33,7 @@
 
                 <div class="library-actions">
                     <a href="/download/{{ book.id }}" class="btn btn-primary btn-sm">⬇️ Download PDF</a>
-                    <button class="btn btn-secondary btn-sm" onclick="alert('Preview feature coming soon!')">👁️ Preview</button>
+                    <button class="btn btn-secondary btn-sm" onclick="openPreview('{{ book.title }}', '/static/css/style.css')">👁️ Preview</button>
                 </div>
             </div>
         </div>
@@ -117,16 +117,118 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-    function downloadBook(title, filename) {
-        alert(`📥 Downloading: ${title}\n\nFile: ${filename}`);
-        // In production, this would trigger actual PDF download
-        // window.location.href = `/download/${filename}`;
+<style>
+    .preview-modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
     }
 
-    function readBook(title) {
-        alert(`👁️ Opening preview of: ${title}\n\nIn production, this would open an embedded reader`);
-        // In production, this would open a PDF viewer or web reader
+    .preview-modal-content {
+        background-color: white;
+        margin: 2% auto;
+        padding: 2rem;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 900px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .preview-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .preview-modal-header h2 {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.5rem;
+    }
+
+    .preview-close {
+        background: none;
+        border: none;
+        font-size: 1.8rem;
+        cursor: pointer;
+        color: var(--text-light);
+        padding: 0;
+        width: 40px;
+        height: 40px;
+    }
+
+    .preview-close:hover {
+        color: var(--danger-color);
+    }
+
+    .preview-body {
+        padding: 1rem;
+        background: var(--light-bg);
+        border-radius: 8px;
+    }
+</style>
+
+<div id="previewModal" class="preview-modal">
+    <div class="preview-modal-content">
+        <div class="preview-modal-header">
+            <h2 id="previewTitle">Book Preview</h2>
+            <button class="preview-close" onclick="closePreview()">&times;</button>
+        </div>
+        <div class="preview-body">
+            <p id="previewText" style="color: var(--text-light); line-height: 1.8;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openPreview(title, resourcePath) {
+        const modal = document.getElementById('previewModal');
+        const previewTitle = document.getElementById('previewTitle');
+        const previewText = document.getElementById('previewText');
+        
+        previewTitle.textContent = title;
+        previewText.innerHTML = `
+            <strong>📖 ${title}</strong>
+            <br><br>
+            This book contains valuable content for learning ${title.toLowerCase()}.
+            <br><br>
+            <strong>Topics Covered:</strong>
+            <ul style="margin: 1rem 0; padding-left: 1.5rem;">
+                <li>Comprehensive guide to the subject</li>
+                <li>Step-by-step instructions</li>
+                <li>Real-world examples and best practices</li>
+                <li>Quick reference guide</li>
+            </ul>
+            <br>
+            <strong>Duration:</strong> 2-3 hours of reading<br>
+            <strong>Format:</strong> PDF (Downloadable)<br>
+            <strong>Access:</strong> Lifetime<br>
+            <br>
+            Download the full PDF to see complete content with images, code snippets, and detailed explanations.
+        `;
+        modal.style.display = 'block';
+    }
+
+    function closePreview() {
+        const modal = document.getElementById('previewModal');
+        modal.style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('previewModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
     }
 </script>
 {% endblock %}
